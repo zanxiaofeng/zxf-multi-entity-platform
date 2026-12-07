@@ -1,10 +1,10 @@
 ---
 paths:
-  - "**/*.sql"
-  - "**/infrastructure/**/*.java"
-  - "**/*.yml"
-  - "**/*.yaml"
-  - "**/*.properties"
+- '**/*.sql'
+- '**/infrastructure/**/*.java'
+- '**/*.yml'
+- '**/*.yaml'
+- '**/*.properties'
 ---
 # DB Migration Guide
 
