@@ -53,23 +53,28 @@ Spring Boot 4（4.1.x）单代码库多实体部署骨架。设计文档：`docs
 
 | 规范文件 | 何时必读 |
 | --- | --- |
-| `java-coding-standard.md` | 任何 Java 编码/review：编码规范 + 契约编程 + 对象健身操 |
-| `code-review.md` | 任何 review：检查清单 |
+| `java-coding-standard.md` | 任何 Java 编码/review：选型决策表 + OO 职责归属 + Null/Lombok 红线 |
+| `docs/guides/code-review.md` | 任何 review：流程、检查清单与输出契约 |
 | `architecture.md` | 新增业务模块、四层分包决策（domain/application/infrastructure/interfaces） |
 | `api-conventions.md` / `validation.md` | 新增 REST 端点、入参校验 |
 | `exception-handling.md` | 异常设计（`BusinessException`/`ApiResponse`） |
-| `service-conventions.md` | Service 编写 |
+| `service-conventions.md` | Service 编写（事务、事件相位、更新语义、并发写） |
 | `logging.md` | 日志、MDC、脱敏 |
 | `db-conventions.md` / `db-migration.md` | JPA 实体、Flyway 迁移 |
-| `test-conventions.md` / `integration-test-guide.md` / `tdd-workflow.md` / `contract-test.md` | 编写任何测试 |
-| `downstream-conventions.md` | 下游 HTTP 调用（RestClient/WireMock） |
+| `test-conventions.md` / `docs/guides/testing.md` | 编写任何测试、新功能或端点（TDD 流程与三层断言模板） |
+| `docs/guides/contract-test.md` | 消费者契约测试 |
+| `docs/guides/downstream-conventions.md` | 下游 HTTP 调用（RestClient、超时、WireMock） |
+| `docs/guides/spring-boot-recipes.md` / `docs/guides/persistence-recipes.md` | 全局异常 Handler、配置校验、日志基建、Entity/VO 模板与 N+1 |
+| `docs/guides/null-check-governance.md` | 判空治理与 NC 规则 |
 | `tech-stack.md` | 依赖与 starter 变更 |
+
+规则库自 agent-skills v6.1.0 起分两层：`.claude/rules/` 的 11 个 core 模块自动注入，`docs/guides/` 的 7 个指南不自动注入，按上表与 `architecture.md` 顶部的「Mandatory Guide Routing」在动工前主动阅读。
 
 ### 骨架适用范围
 
 本骨架是架构演示工程：`core.{context,interfaces,application,domain,infrastructure}` 分包与评审红线以本文件「硬性约束」+ README「Review 硬性规则」+ ArchUnit/Enforcer 护栏为准，**不套用四层分包**；`BusinessException`/`ApiResponse`、Contract Test、WireMock MockFactory 等规范项**面向后续新增业务模块**，引入对应能力时再生效；`java-coding-standard`/`logging`/`db-*`/`test-*` 等通用规范**现在即生效**。
 
-**db-conventions 的测试数据库策略暂缓**：骨架 demo 定位是「生产 Oracle + 测试 H2」（每测试类独立 H2 库、`V3__flowable_engine_tables.sql` 为 H2 方言、换库需重提取方言脚本），与 db-conventions「集成/e2e 用 Testcontainers 真实 MySQL、H2 仅降级」的方向相反，属有意选型——接入真实业务模块、转生产化时再切换 Testcontainers 并重提取 ACT_* 方言脚本。
+**db-conventions 的测试数据库策略暂缓**：骨架 demo 定位是「生产 Oracle + 测试 H2」（每测试类独立 H2 库、`V3__flowable_engine_tables.sql` 为 H2 方言、换库需重提取方言脚本），与规则库默认基线（生产 MySQL + 测试 H2，脚本须 H2/MySQL 可移植；v6.1.0 起规则库不再规定 Testcontainers）不同，属有意选型——接入真实业务模块、转生产化时再切换 Testcontainers 并重提取 ACT_* 方言脚本。
 
 风格约定（评审时不再作为发现提出）：
 - **测试方法命名**：全仓统一使用中文自然语言命名（如 `下单按Alpha计价且创建后可查询`），不套 `test{Action}{Entity}[{Condition}]` 模板——规则库模板面向英文命名的业务项目，本骨架以中文场景描述为准；断言语义以方法体内 Given/When/Then 注释与 AssertJ 链表达。
